@@ -1,0 +1,8 @@
+Ter certeza de que o molde AdminSDHolder está limpo
+
+Além de limpar as contas da "AdminSDHolder User List", recomendo fortemente conferir se não existe nenhum usuário comum com permissão suspeita dentro do próprio objeto AdminSDHolder no Controlador de Domínio:
+$DomainDN = (Get-ADDomain).DistinguishedName
+(Get-Acl -Path "AD:\CN=AdminSDHolder,CN=System,$DomainDN").Access | Where-Object { $_.IsInherited -eq $false } | Select-Object IdentityReference, ActiveDirectoryRights, AccessControlType | Format-Table -AutoSize
+
+Na lista exibida, deve aparecer apenas grupos nativos e legítimos como Domain Admins, Enterprise Admins, Administrators, SYSTEM e BUILTIN\Pre-Windows 2000 Compatible Access. 
+ATENÇÂO: Qualquer usuário comum ou grupo estranho ali é um forte indício de persistência.
